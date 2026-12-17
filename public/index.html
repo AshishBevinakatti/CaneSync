@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CaneSync | System Foundation</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">CS</span>
+        <div>
+          <h1 class="brand-title">CaneSync</h1>
+          <p class="brand-subtitle">Sugarcane Harvesting &amp; Mill Supply Operations</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <a href="/login" class="btn-primary btn-link">Sign In</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="card" aria-labelledby="health-heading">
+      <div class="card-header">
+        <div>
+          <h2 id="health-heading">Service Health Status</h2>
+          <p class="card-description">Live status from <code>GET /api/v1/health</code></p>
+        </div>
+        <button id="refresh-health-btn" type="button" class="btn-primary">Refresh Status</button>
+      </div>
+
+      <div id="health-status-banner" class="status-banner status-loading" role="status" aria-live="polite">
+        Checking service health...
+      </div>
+
+      <dl class="metrics-grid">
+        <div class="metric-item">
+          <dt>API Status</dt>
+          <dd id="metric-api-status">—</dd>
+        </div>
+        <div class="metric-item">
+          <dt>Database</dt>
+          <dd id="metric-db-status">—</dd>
+        </div>
+        <div class="metric-item">
+          <dt>Environment</dt>
+          <dd id="metric-env">—</dd>
+        </div>
+        <div class="metric-item">
+          <dt>Timezone</dt>
+          <dd id="metric-timezone">—</dd>
+        </div>
+        <div class="metric-item">
+          <dt>Uptime (s)</dt>
+          <dd id="metric-uptime">—</dd>
+        </div>
+        <div class="metric-item">
+          <dt>Checked At (IST)</dt>
+          <dd id="metric-timestamp">—</dd>
+        </div>
+      </dl>
+    </section>
+  </main>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>
