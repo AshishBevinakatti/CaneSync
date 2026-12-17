@@ -1,0 +1,23 @@
+CREATE TABLE IF NOT EXISTS simulation_scenarios (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  factory_id BIGINT UNSIGNED NOT NULL,
+  scenario_name VARCHAR(150) NOT NULL,
+  description VARCHAR(500) NULL,
+  baseline_mode ENUM('planning', 'active_schedule') NOT NULL DEFAULT 'planning',
+  planning_date DATE NOT NULL,
+  snapshot_timestamp DATETIME NOT NULL,
+  snapshot_json JSON NOT NULL,
+  scenario_config_json JSON NOT NULL,
+  assumptions_json JSON NOT NULL,
+  baseline_result_json JSON NOT NULL,
+  simulated_result_json JSON NOT NULL,
+  comparison_json JSON NOT NULL,
+  algorithm_version VARCHAR(40) NOT NULL DEFAULT '11.0.0',
+  created_by BIGINT UNSIGNED NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_sim_scenarios_factory_date (factory_id, planning_date, id),
+  CONSTRAINT fk_sim_factory FOREIGN KEY (factory_id) REFERENCES factories(id) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT fk_sim_created_by FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
