@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CaneSync | Sign In</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">CS</span>
+        <div>
+          <h1 class="brand-title">CaneSync</h1>
+          <p class="brand-subtitle">Multi-Tenant Sugarcane Harvest &amp; Supply Platform</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <a href="/" class="btn-secondary">System Health</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="card auth-wrapper" aria-labelledby="login-heading">
+      <div class="card-header">
+        <div>
+          <h2 id="login-heading">Sign In</h2>
+          <p class="card-description">Access your authorized CaneSync role workspace</p>
+        </div>
+      </div>
+
+      <div id="login-alert" class="status-banner hidden" role="alert"></div>
+
+      <form id="login-form" class="form-grid">
+        <div class="form-group">
+          <label for="login-input">Login ID / Email</label>
+          <input id="login-input" name="login" type="text" autocomplete="username" required />
+        </div>
+
+        <div class="form-group">
+          <label for="password-input">Password</label>
+          <input id="password-input" name="password" type="password" autocomplete="current-password" required />
+        </div>
+
+        <button id="login-submit-btn" type="submit" class="btn-primary">Sign In</button>
+      </form>
+
+      <p class="muted-note">
+        Initial setup: run <code>npm run migrate</code> and <code>npm run seed</code> for the default Platform Administrator account.
+      </p>
+    </section>
+  </main>
+
+  <script src="/js/login.js"></script>
+</body>
+</html>
