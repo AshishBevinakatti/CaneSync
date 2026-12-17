@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CaneSync | Workspace</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">CS</span>
+        <div>
+          <h1 class="brand-title">CaneSync</h1>
+          <p id="header-user-meta" class="brand-subtitle">Loading session...</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span id="notif-badge" class="module-tag hidden">Notifications: 0</span>
+        <span id="tenant-badge" class="module-tag">—</span>
+        <button id="logout-btn" type="button" class="btn-secondary">Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="nav-bar" aria-label="Role navigation">
+    <div id="role-nav" class="container nav-links"></div>
+  </nav>
+
+  <main class="container main-content stack">
+    <div id="page-alert" class="status-banner hidden" role="status" aria-live="polite"></div>
+
+    <section class="card" aria-labelledby="session-heading">
+      <div class="card-header">
+        <div>
+          <h2 id="session-heading">Authenticated Session</h2>
+          <p class="card-description">Identity and tenant scope resolved server-side from your session cookie</p>
+        </div>
+      </div>
+      <dl class="metrics-grid">
+        <div class="metric-item">
+          <dt>Name</dt>
+          <dd id="user-name">—</dd>
+        </div>
+        <div class="metric-item">
+          <dt>Login</dt>
+          <dd id="user-login">—</dd>
+        </div>
+        <div class="metric-item">
+          <dt>Role</dt>
+          <dd id="user-role">—</dd>
+        </div>
+        <div class="metric-item">
+          <dt>Factory Scope</dt>
+          <dd id="user-factory">—</dd>
+        </div>
+      </dl>
+    </section>
+
+    <!-- Platform Administrator Panel -->
+    <section id="platform-section" class="stack hidden">
+      <div class="two-col">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2>Register Factory &amp; Initial Manager</h2>
+              <p class="card-description">Onboard a new sugar mill tenant and its primary manager account</p>
+            </div>
+          </div>
+          <form id="register-factory-form" class="form-grid">
+            <p class="section-subtitle">Factory Details</p>
+            <div class="form-group">
+              <label for="factory-name">Factory Name</label>
+              <input id="factory-name" type="text" placeholder="Belagavi Cooperative Mill" required />
+            </div>
+            <div class="form-group">
+              <label for="factory-location">Location</label>
+              <input id="factory-location" type="text" placeholder="Belagavi, Karnataka" required />
+            </div>
+            <div class="form-group">
+              <label for="factory-timezone">Timezone</label>
+              <input id="factory-timezone" type="text" value="Asia/Kolkata" required />
+            </div>
+
+            <p class="section-subtitle">Initial Factory Manager</p>
+            <div class="form-group">
+              <label for="manager-name">Manager Name</label>
+              <input id="manager-name" type="text" placeholder="Asha Patil" required />
+            </div>
+            <div class="form-group">
+              <label for="manager-login">Manager Login</label>
+              <input id="manager-login" type="text" placeholder="manager@belagavimill.local" required />
+            </div>
+            <div class="form-group">
+              <label for="manager-password">Manager Password (min 6 chars)</label>
+              <input id="manager-password" type="password" minlength="6" required />
+            </div>
+
+            <button type="submit" class="btn-primary">Register Factory &amp; Manager</button>
+          </form>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2>Create Authorized District Officer</h2>
+              <p class="card-description">District-level aggregate oversight account (no single-factory write access)</p>
+            </div>
+          </div>
+          <form id="district-officer-form" class="form-grid">
+            <div class="form-group">
+              <label for="district-name">Officer Name</label>
+              <input id="district-name" type="text" placeholder="District Cane Reviewer" required />
+            </div>
+            <div class="form-group">
+              <label for="district-login">Officer Login</label>
+              <input id="district-login" type="text" placeholder="district@canesync.local" required />
+            </div>
+            <div class="form-group">
+              <label for="district-password">Password (min 6 chars)</label>
+              <input id="district-password" type="password" minlength="6" required />
+            </div>
+            <button type="submit" class="btn-primary">Create District Officer</button>
+          </form>
+        </article>
+      </div>
+
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h2>Registered Factories</h2>
+            <p class="card-description">All onboarded tenants on the platform</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Factory Name</th>
+                <th>Location</th>
+                <th>Timezone</th>
+                <th>Users</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="factories-table-body"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h2>Authorized District Officers</h2>
+            <p class="card-description">Platform-level district oversight accounts</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Login</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="district-officers-table-body"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- Factory-Scoped Panel -->
+    <section id="factory-section" class="stack hidden">
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h2>Assigned Factory Details</h2>
+            <p class="card-description">Loaded strictly from <code>GET /api/v1/factories/current</code> using your session tenant ID</p>
+          </div>
+        </div>
+        <dl class="metrics-grid">
+          <div class="metric-item">
+            <dt>Factory ID</dt>
+            <dd id="current-factory-id">—</dd>
+          </div>
+          <div class="metric-item">
+            <dt>Factory Name</dt>
+            <dd id="current-factory-name">—</dd>
+          </div>
+          <div class="metric-item">
+            <dt>Location</dt>
+            <dd id="current-factory-location">—</dd>
+          </div>
+          <div class="metric-item">
+            <dt>Status</dt>
+            <dd id="current-factory-status">—</dd>
+          </div>
+        </dl>
+      </article>
+
+      <!-- Manager-only user management -->
+      <div id="manager-users-block" class="two-col hidden">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2>Add Factory Team Member</h2>
+              <p class="card-description">Users created here are bound automatically to your factory</p>
+            </div>
+          </div>
+          <form id="factory-user-form" class="form-grid">
+            <div class="form-group">
+              <label for="fuser-name">Full Name</label>
+              <input id="fuser-name" type="text" required />
+            </div>
+            <div class="form-group">
+              <label for="fuser-login">Login ID / Email</label>
+              <input id="fuser-login" type="text" required />
+            </div>
+            <div class="form-group">
+              <label for="fuser-role">Role</label>
+              <select id="fuser-role" required>
+                <option value="field_officer">Field Officer</option>
+                <option value="farmer">Farmer</option>
+                <option value="harvesting_contractor">Harvesting Contractor</option>
+                <option value="factory_manager">Factory Manager</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="fuser-password">Password (min 6 chars)</label>
+              <input id="fuser-password" type="password" minlength="6" required />
+            </div>
+            <button type="submit" class="btn-primary">Create Factory User</button>
+          </form>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2>Factory Users</h2>
+              <p class="card-description">Accounts isolated to your factory</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Name</th>
+                  <th>Login</th>
+                  <th>Role</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="factory-users-table-body"></tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+
+      <!-- Farmer-only own crop information & harvest schedule -->
+      <div id="farmer-crops-block" class="stack hidden">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2>My Crop Information</h2>
+              <p class="card-description">Your registered farmer profile and agricultural plots</p>
+            </div>
+          </div>
+          <p id="farmer-profile-summary" class="muted-note"></p>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Plot Code</th>
+                  <th>Area (acres)</th>
+                  <th>Variety</th>
+                  <th>Planting Date</th>
+                  <th>Est. Yield (t)</th>
+                  <th>Maturity Readiness</th>
+                  <th>Harvest Window</th>
+                  <th>Last Inspection</th>
+                </tr>
+              </thead>
+              <tbody id="farmer-own-plots-body"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2>My Harvest Schedule</h2>
+              <p class="card-description">Published harvesting assignments, expected crew/delivery slot, and fairness context</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Plot</th>
+                  <th>Scheduled Date</th>
+                  <th>Quantity (t)</th>
+                  <th>Crew &amp; Contractor</th>
+                  <th>Harvest Time</th>
+                  <th>Delivery Slot</th>
+                  <th>Fairness / Risk</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="farmer-schedules-body"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2>My Sugarcane Batches</h2>
+              <p class="card-description">Track harvesting batch status, factory gate arrival, net delivered quantity, and crushing completion</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Batch ID</th>
+                  <th>Harvest Date</th>
+                  <th>Estimated (t)</th>
+                  <th>Actual Delivered (t)</th>
+                  <th>Current Stage</th>
+                  <th>Factory Arrival Time</th>
+                  <th>Processing Status</th>
+                </tr>
+              </thead>
+              <tbody id="farmer-batches-body"></tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+
+      <!-- Contractor-only assigned crews, vehicles & harvesting jobs -->
+      <div id="contractor-resources-block" class="stack hidden">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2>My Assigned Harvesting Jobs</h2>
+              <p class="card-description">Today&apos;s and upcoming harvesting assignments with mobile-friendly status actions</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Job</th>
+                  <th>Date &amp; Time</th>
+                  <th>Farmer &amp; Plot</th>
+                  <th>Quantity (t)</th>
+                  <th>Crew &amp; Vehicles</th>
+                  <th>Delivery Slot</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="contractor-jobs-body"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2>My Sugarcane Batches &amp; Field Dispatch</h2>
+              <p class="card-description">Create per-load sugarcane batches for assigned harvesting jobs and record cutting, loading, and dispatch timestamps</p>
+            </div>
+          </div>
+
+          <form id="contractor-batch-form" class="filter-grid" style="margin-bottom: 1rem;">
+            <div class="form-group">
+              <label for="cb-job">Harvesting Job</label>
+              <select id="cb-job" required></select>
+            </div>
+            <div class="form-group">
+              <label for="cb-qty">Estimated Batch Tonnes</label>
+              <input id="cb-qty" type="number" step="0.1" min="0.5" placeholder="10" required />
+            </div>
+            <div class="form-group">
+              <label for="cb-vehicle">Vehicle</label>
+              <select id="cb-vehicle"></select>
+            </div>
+            <div class="form-group">
+              <label for="cb-trip">Trip # (optional)</label>
+              <input id="cb-trip" type="number" min="1" placeholder="Auto" />
+            </div>
+            <div class="form-group" style="align-self: end;">
+              <button type="submit" class="btn-primary">Create Batch</button>
+            </div>
+          </form>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Batch ID</th>
+                  <th>Job / Plot</th>
+                  <th>Vehicle</th>
+                  <th>Qty (Est / Cut / Loaded)</th>
+                  <th>Stage</th>
+                  <th>Cut-to-Crush Age</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="contractor-batches-body"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <div class="two-col">
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2>My Assigned Harvesting Crews</h2>
+                <p class="card-description">Report crew availability for your factory</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Crew</th>
+                    <th>Capacity (t/day)</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="contractor-crews-body"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2>My Assigned Transport Vehicles</h2>
+                <p class="card-description">Report vehicle availability for your factory</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Vehicle</th>
+                    <th>Capacity</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="contractor-vehicles-body"></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- Field Officer Operations & Issue Reporting -->
+      <div id="officer-operations-block" class="stack hidden">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2>Field Officer — Active &amp; Upcoming Harvesting Jobs</h2>
+              <p class="card-description">Monitor operational progress and confirm factory delivery/completion</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Job</th>
+                  <th>Date</th>
+                  <th>Farmer (Village)</th>
+                  <th>Crew / Contractor</th>
+                  <th>Planned (t)</th>
+                  <th>Actual (t)</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="officer-jobs-body"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2>My Sugarcane Batches &amp; Field Dispatch</h2>
+              <p class="card-description">Create per-load sugarcane batches for assigned harvesting jobs and record cutting, loading, and dispatch timestamps</p>
+            </div>
+          </div>
+
+          <form id="contractor-batch-form" class="filter-grid" style="margin-bottom: 1rem;">
+            <div class="form-group">
+              <label for="cb-job">Harvesting Job</label>
+              <select id="cb-job" required></select>
+            </div>
+            <div class="form-group">
+              <label for="cb-qty">Estimated Batch Tonnes</label>
+              <input id="cb-qty" type="number" step="0.1" min="0.5" placeholder="10" required />
+            </div>
+            <div class="form-group">
+              <label for="cb-vehicle">Vehicle</label>
+              <select id="cb-vehicle"></select>
+            </div>
+            <div class="form-group">
+              <label for="cb-trip">Trip # (optional)</label>
+              <input id="cb-trip" type="number" min="1" placeholder="Auto" />
+            </div>
+            <div class="form-group" style="align-self: end;">
+              <button type="submit" class="btn-primary">Create Batch</button>
+            </div>
+          </form>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Batch ID</th>
+                  <th>Job / Plot</th>
+                  <th>Vehicle</th>
+                  <th>Qty (Est / Cut / Loaded)</th>
+                  <th>Stage</th>
+                  <th>Cut-to-Crush Age</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="contractor-batches-body"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <div class="two-col">
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2>Report Field / Accessibility Issue</h2>
+                <p class="card-description">Flag inaccessible fields, readiness changes, or farmer unavailability for manager attention</p>
+              </div>
+            </div>
+            <form id="officer-issue-form" class="form-grid">
+              <div class="form-group">
+                <label for="off-issue-job">Job ID (optional)</label>
+                <input id="off-issue-job" type="number" min="1" placeholder="e.g., 1" />
+              </div>
+              <div class="form-group">
+                <label for="off-issue-type">Issue Type</label>
+                <select id="off-issue-type" required>
+                  <option value="field_inaccessible">Field inaccessible</option>
+                  <option value="readiness_change">Crop readiness changed</option>
+                  <option value="farmer_unavailable">Farmer unavailable</option>
+                  <option value="harvesting_delay">Harvesting delay</option>
+                  <option value="other">Other operational issue</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="off-issue-desc">Field Observation / Details</label>
+                <input id="off-issue-desc" type="text" maxlength="500" required />
+              </div>
+              <button type="submit" class="btn-primary">Report Issue to Manager</button>
+            </form>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2>Reported Issues</h2>
+                <p class="card-description">Current factory operational issues</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Type</th>
+                    <th>Job / Plot</th>
+                    <th>Description</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="officer-issues-body"></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- In-App Notifications (All Factory-Scoped Roles) -->
+      <article id="notifications-block" class="card hidden">
+        <div class="card-header">
+          <div>
+            <h2>In-App Notifications</h2>
+            <p class="card-description">Schedule updates, job assignments, and operational issue alerts</p>
+          </div>
+          <button id="refresh-notifs-btn" type="button" class="btn-secondary btn-small">Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Title</th>
+                <th>Message</th>
+                <th>Status</th>
+                <th>Time</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="notifications-table-body"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- District Officer Panel -->
+    <section id="district-section" class="card hidden">
+      <div class="card-header">
+        <div>
+          <h2>District Oversight Scope</h2>
+          <p class="card-description">Authorized aggregate oversight workspace</p>
+        </div>
+      </div>
+      <p>
+        You are signed in as an <strong>Authorized District Officer</strong>. Per CaneSync tenant isolation rules,
+        this role cannot access individual factory operational records or raw farmer data; district aggregate metrics
+        will appear here in future modules.
+      </p>
+    </section>
+  </main>
+
+  <script src="/js/dashboard.js"></script>
+</body>
+</html>
